@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/fragments :: head('供应商管理')}"></head>
+<body>
+<div th:replace="~{common/fragments :: topbar}"></div>
+<div class="app-shell">
+    <div th:replace="~{common/fragments :: sidebar}"></div>
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="page-title mb-0">供应商管理</div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSupplierModal">新增供应商</button>
+        </div>
+        <div th:replace="~{common/fragments :: alerts}"></div>
+        <div class="table-card">
+            <form class="row g-2 mb-3" method="get" th:action="@{/suppliers}">
+                <div class="col-md-4"><input class="form-control" name="keyword" placeholder="供应商 / 联系人" th:value="${keyword}"></div>
+                <div class="col-auto"><button class="btn btn-outline-primary">查询</button></div>
+            </form>
+            <table class="table table-hover align-middle">
+                <thead><tr><th>ID</th><th>供应商</th><th>联系人</th><th>电话</th><th>地址</th><th>资质</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>
+                <tr th:each="supplier : ${suppliers}">
+                    <td th:text="${supplier.supplierId}"></td>
+                    <td th:text="${supplier.supplierName}"></td>
+                    <td th:text="${supplier.contactName}"></td>
+                    <td th:text="${supplier.phone}"></td>
+                    <td th:text="${supplier.address}"></td>
+                    <td th:text="${supplier.license}"></td>
+                    <td th:text="${supplier.status}"></td>
+                    <td><button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" th:data-bs-target="'#editSupplier' + ${supplier.supplierId}">编辑</button></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<div class="modal fade" id="addSupplierModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form class="modal-content" method="post" th:action="@{/suppliers/save}">
+            <div class="modal-header"><h5 class="modal-title">新增供应商</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <div class="col-md-6"><label class="form-label">供应商名称</label><input class="form-control" name="supplierName" required></div>
+                <div class="col-md-3"><label class="form-label">联系人</label><input class="form-control" name="contactName"></div>
+                <div class="col-md-3"><label class="form-label">电话</label><input class="form-control" name="phone"></div>
+                <div class="col-md-8"><label class="form-label">地址</label><input class="form-control" name="address"></div>
+                <div class="col-md-4"><label class="form-label">资质证照</label><input class="form-control" name="license"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">保存</button></div>
+        </form>
+    </div>
+</div>
+
+<div th:each="supplier : ${suppliers}" class="modal fade" th:id="'editSupplier' + ${supplier.supplierId}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form class="modal-content" method="post" th:action="@{/suppliers/update}">
+            <input type="hidden" name="supplierId" th:value="${supplier.supplierId}">
+            <div class="modal-header"><h5 class="modal-title">编辑供应商</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <div class="col-md-6"><label class="form-label">供应商名称</label><input class="form-control" name="supplierName" th:value="${supplier.supplierName}" required></div>
+                <div class="col-md-3"><label class="form-label">联系人</label><input class="form-control" name="contactName" th:value="${supplier.contactName}"></div>
+                <div class="col-md-3"><label class="form-label">电话</label><input class="form-control" name="phone" th:value="${supplier.phone}"></div>
+                <div class="col-md-8"><label class="form-label">地址</label><input class="form-control" name="address" th:value="${supplier.address}"></div>
+                <div class="col-md-4"><label class="form-label">资质证照</label><input class="form-control" name="license" th:value="${supplier.license}"></div>
+                <div class="col-md-4"><label class="form-label">状态</label><select class="form-select" name="status"><option value="ACTIVE">启用</option><option value="DISABLED">禁用</option></select></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">保存修改</button></div>
+        </form>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

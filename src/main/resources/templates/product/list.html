@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/fragments :: head('商品管理')}"></head>
+<body>
+<div th:replace="~{common/fragments :: topbar}"></div>
+<div class="app-shell">
+    <div th:replace="~{common/fragments :: sidebar}"></div>
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="page-title mb-0">商品管理</div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProductModal">新增商品</button>
+        </div>
+        <div th:replace="~{common/fragments :: alerts}"></div>
+        <div class="table-card">
+            <form class="row g-2 mb-3" method="get" th:action="@{/products}">
+                <div class="col-md-3"><input class="form-control" name="keyword" placeholder="商品名称 / 编码" th:value="${keyword}"></div>
+                <div class="col-md-2"><input class="form-control" name="brand" placeholder="品牌" th:value="${brand}"></div>
+                <div class="col-md-3">
+                    <select class="form-select" name="category">
+                        <option value="">全部类别</option>
+                        <option value="FRAME">镜框</option><option value="LENS">镜片</option><option value="CONTACT">隐形眼镜</option>
+                        <option value="CARE">护理液</option><option value="SUNGLASSES">太阳镜</option><option value="ACCESSORY">配件</option>
+                    </select>
+                </div>
+                <div class="col-auto"><button class="btn btn-outline-primary">查询</button></div>
+            </form>
+            <table class="table table-hover align-middle">
+                <thead><tr><th>编码</th><th>名称</th><th>类别</th><th>品牌</th><th>型号</th><th>销售价</th><th>会员价</th><th>批号</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>
+                <tr th:each="product : ${products}">
+                    <td th:text="${product.productCode}">P001</td>
+                    <td th:text="${product.productName}">商品</td>
+                    <td th:text="${product.category}">FRAME</td>
+                    <td th:text="${product.brand}">品牌</td>
+                    <td th:text="${product.model}">型号</td>
+                    <td th:text="${product.salePrice}">0</td>
+                    <td th:text="${product.memberPrice}">0</td>
+                    <td th:text="${product.batchNo}">批号</td>
+                    <td th:text="${product.status}">ACTIVE</td>
+                    <td class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" th:data-bs-target="'#editProduct' + ${product.productId}">编辑</button>
+                        <form method="post" th:action="@{'/products/delete/' + ${product.productId}}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">禁用</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<div class="modal fade" id="addProductModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form class="modal-content" method="post" th:action="@{/products/save}">
+            <div class="modal-header"><h5 class="modal-title">新增商品</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <div class="col-md-4"><label class="form-label">商品编码</label><input class="form-control" name="productCode" required></div>
+                <div class="col-md-4"><label class="form-label">商品名称</label><input class="form-control" name="productName" required></div>
+                <div class="col-md-4"><label class="form-label">类别</label><select class="form-select" name="category"><option value="FRAME">镜框</option><option value="LENS">镜片</option><option value="CONTACT">隐形眼镜</option><option value="CARE">护理液</option><option value="SUNGLASSES">太阳镜</option><option value="ACCESSORY">配件</option></select></div>
+                <div class="col-md-4"><label class="form-label">品牌</label><input class="form-control" name="brand"></div>
+                <div class="col-md-4"><label class="form-label">型号</label><input class="form-control" name="model"></div>
+                <div class="col-md-4"><label class="form-label">折射率</label><input class="form-control" name="refractiveIndex"></div>
+                <div class="col-md-4"><label class="form-label">成本价</label><input class="form-control" type="number" step="0.01" name="costPrice" value="0"></div>
+                <div class="col-md-4"><label class="form-label">销售价</label><input class="form-control" type="number" step="0.01" name="salePrice" value="0"></div>
+                <div class="col-md-4"><label class="form-label">会员价</label><input class="form-control" type="number" step="0.01" name="memberPrice" value="0"></div>
+                <div class="col-md-4"><label class="form-label">条形码</label><input class="form-control" name="barcode"></div>
+                <div class="col-md-4"><label class="form-label">有效期</label><input class="form-control" type="date" name="expiryDate"></div>
+                <div class="col-md-4"><label class="form-label">批号</label><input class="form-control" name="batchNo"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">保存</button></div>
+        </form>
+    </div>
+</div>
+
+<div th:each="product : ${products}" class="modal fade" th:id="'editProduct' + ${product.productId}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form class="modal-content" method="post" th:action="@{/products/update}">
+            <input type="hidden" name="productId" th:value="${product.productId}">
+            <input type="hidden" name="status" th:value="${product.status}">
+            <div class="modal-header"><h5 class="modal-title">编辑商品</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <div class="col-md-4"><label class="form-label">商品编码</label><input class="form-control" name="productCode" th:value="${product.productCode}" required></div>
+                <div class="col-md-4"><label class="form-label">商品名称</label><input class="form-control" name="productName" th:value="${product.productName}" required></div>
+                <div class="col-md-4"><label class="form-label">类别</label><input class="form-control" name="category" th:value="${product.category}"></div>
+                <div class="col-md-4"><label class="form-label">品牌</label><input class="form-control" name="brand" th:value="${product.brand}"></div>
+                <div class="col-md-4"><label class="form-label">型号</label><input class="form-control" name="model" th:value="${product.model}"></div>
+                <div class="col-md-4"><label class="form-label">折射率</label><input class="form-control" name="refractiveIndex" th:value="${product.refractiveIndex}"></div>
+                <div class="col-md-4"><label class="form-label">成本价</label><input class="form-control" type="number" step="0.01" name="costPrice" th:value="${product.costPrice}"></div>
+                <div class="col-md-4"><label class="form-label">销售价</label><input class="form-control" type="number" step="0.01" name="salePrice" th:value="${product.salePrice}"></div>
+                <div class="col-md-4"><label class="form-label">会员价</label><input class="form-control" type="number" step="0.01" name="memberPrice" th:value="${product.memberPrice}"></div>
+                <div class="col-md-4"><label class="form-label">条形码</label><input class="form-control" name="barcode" th:value="${product.barcode}"></div>
+                <div class="col-md-4"><label class="form-label">有效期</label><input class="form-control" type="date" name="expiryDate" th:value="${product.expiryDate}"></div>
+                <div class="col-md-4"><label class="form-label">批号</label><input class="form-control" name="batchNo" th:value="${product.batchNo}"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">保存修改</button></div>
+        </form>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

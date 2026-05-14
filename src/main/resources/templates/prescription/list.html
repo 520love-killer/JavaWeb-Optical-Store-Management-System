@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/fragments :: head('验光记录')}"></head>
+<body>
+<div th:replace="~{common/fragments :: topbar}"></div>
+<div class="app-shell">
+    <div th:replace="~{common/fragments :: sidebar}"></div>
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="page-title mb-0">验光记录</div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addPrescriptionModal">新增验光单</button>
+        </div>
+        <div th:replace="~{common/fragments :: alerts}"></div>
+        <div class="table-card">
+            <form class="row g-2 mb-3" method="get" th:action="@{/prescriptions}">
+                <div class="col-md-4"><select class="form-select" name="customerId"><option value="">全部客户</option><option th:each="c : ${customers}" th:value="${c.customerId}" th:text="${c.customerName + ' - ' + c.phone}">客户</option></select></div>
+                <div class="col-auto"><button class="btn btn-outline-primary">查询</button></div>
+            </form>
+            <table class="table table-hover align-middle">
+                <thead><tr><th>ID</th><th>客户</th><th>验光师</th><th>日期</th><th>右眼</th><th>左眼</th><th>右散光</th><th>左散光</th><th>瞳距</th><th>结果</th></tr></thead>
+                <tbody>
+                <tr th:each="p : ${prescriptions}">
+                    <td th:text="${p.prescriptionId}"></td>
+                    <td th:text="${customerMap[p.customerId] == null ? p.customerId : customerMap[p.customerId].customerName}"></td>
+                    <td th:text="${employeeMap[p.optometristId] == null ? p.optometristId : employeeMap[p.optometristId].employeeName}"></td>
+                    <td th:text="${p.prescriptionDate}"></td>
+                    <td th:text="${p.rightDegree}"></td>
+                    <td th:text="${p.leftDegree}"></td>
+                    <td th:text="${p.rightAstigmatism}"></td>
+                    <td th:text="${p.leftAstigmatism}"></td>
+                    <td th:text="${p.pd}"></td>
+                    <td th:text="${p.result}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<div class="modal fade" id="addPrescriptionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form class="modal-content" method="post" th:action="@{/prescriptions/save}">
+            <div class="modal-header"><h5 class="modal-title">新增验光单</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <div class="col-md-6"><label class="form-label">客户</label><select class="form-select" name="customerId" required><option th:each="c : ${customers}" th:value="${c.customerId}" th:text="${c.customerName + ' - ' + c.phone}"></option></select></div>
+                <div class="col-md-6"><label class="form-label">验光师</label><select class="form-select" name="optometristId" required><option th:each="e : ${employees}" th:value="${e.employeeId}" th:text="${e.employeeName + '（' + e.role + '）'}"></option></select></div>
+                <div class="col-md-4"><label class="form-label">验光日期</label><input class="form-control" type="date" name="prescriptionDate"></div>
+                <div class="col-md-4"><label class="form-label">右眼度数</label><input class="form-control" type="number" step="0.01" name="rightDegree"></div>
+                <div class="col-md-4"><label class="form-label">左眼度数</label><input class="form-control" type="number" step="0.01" name="leftDegree"></div>
+                <div class="col-md-3"><label class="form-label">右散光</label><input class="form-control" type="number" step="0.01" name="rightAstigmatism"></div>
+                <div class="col-md-3"><label class="form-label">左散光</label><input class="form-control" type="number" step="0.01" name="leftAstigmatism"></div>
+                <div class="col-md-3"><label class="form-label">右轴位</label><input class="form-control" type="number" name="rightAxis"></div>
+                <div class="col-md-3"><label class="form-label">左轴位</label><input class="form-control" type="number" name="leftAxis"></div>
+                <div class="col-md-3"><label class="form-label">瞳距</label><input class="form-control" type="number" step="0.01" name="pd"></div>
+                <div class="col-md-9"><label class="form-label">结果</label><input class="form-control" name="result"></div>
+                <div class="col-12"><label class="form-label">备注</label><textarea class="form-control" name="remark" rows="2"></textarea></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">保存验光单</button></div>
+        </form>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

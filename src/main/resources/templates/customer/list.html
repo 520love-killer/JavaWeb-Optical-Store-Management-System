@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/fragments :: head('客户管理')}"></head>
+<body>
+<div th:replace="~{common/fragments :: topbar}"></div>
+<div class="app-shell">
+    <div th:replace="~{common/fragments :: sidebar}"></div>
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="page-title mb-0">客户管理</div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCustomerModal">新增客户</button>
+        </div>
+        <div th:replace="~{common/fragments :: alerts}"></div>
+        <div class="table-card">
+            <form class="row g-2 mb-3" method="get" th:action="@{/customers}">
+                <div class="col-md-4"><input class="form-control" name="keyword" placeholder="姓名 / 手机号" th:value="${keyword}"></div>
+                <div class="col-auto"><button class="btn btn-outline-primary">查询</button></div>
+            </form>
+            <table class="table table-hover align-middle">
+                <thead><tr><th>ID</th><th>姓名</th><th>手机号</th><th>性别</th><th>年龄</th><th>会员等级</th><th>积分</th><th>右眼</th><th>左眼</th><th>瞳距</th><th>操作</th></tr></thead>
+                <tbody>
+                <tr th:each="customer : ${customers}">
+                    <td th:text="${customer.customerId}">1</td>
+                    <td th:text="${customer.customerName}">客户</td>
+                    <td th:text="${customer.phone}">电话</td>
+                    <td th:text="${customer.gender}">男</td>
+                    <td th:text="${customer.age}">20</td>
+                    <td th:text="${customer.memberLevel}">LEVEL1</td>
+                    <td th:text="${customer.points}">0</td>
+                    <td th:text="${customer.rightDegree}">0</td>
+                    <td th:text="${customer.leftDegree}">0</td>
+                    <td th:text="${customer.pd}">0</td>
+                    <td class="d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{'/customers/detail/' + ${customer.customerId}}">详情</a>
+                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" th:data-bs-target="'#editCustomer' + ${customer.customerId}">编辑</button>
+                        <form method="post" th:action="@{'/customers/delete/' + ${customer.customerId}}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<div class="modal fade" id="addCustomerModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form class="modal-content" method="post" th:action="@{/customers/save}">
+            <div class="modal-header"><h5 class="modal-title">新增客户</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <div class="col-md-4"><label class="form-label">姓名</label><input class="form-control" name="customerName" required></div>
+                <div class="col-md-4"><label class="form-label">手机号</label><input class="form-control" name="phone"></div>
+                <div class="col-md-2"><label class="form-label">性别</label><select class="form-select" name="gender"><option value="男">男</option><option value="女">女</option></select></div>
+                <div class="col-md-2"><label class="form-label">年龄</label><input class="form-control" type="number" name="age"></div>
+                <div class="col-md-3"><label class="form-label">会员等级</label><select class="form-select" name="memberLevel"><option value="LEVEL1">普通</option><option value="LEVEL2">银卡</option><option value="LEVEL3">金卡</option><option value="LEVEL4">钻石</option></select></div>
+                <div class="col-md-3"><label class="form-label">右眼度数</label><input class="form-control" type="number" step="0.01" name="rightDegree"></div>
+                <div class="col-md-3"><label class="form-label">左眼度数</label><input class="form-control" type="number" step="0.01" name="leftDegree"></div>
+                <div class="col-md-3"><label class="form-label">瞳距</label><input class="form-control" type="number" step="0.01" name="pd"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">保存</button></div>
+        </form>
+    </div>
+</div>
+
+<div th:each="customer : ${customers}" class="modal fade" th:id="'editCustomer' + ${customer.customerId}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <form class="modal-content" method="post" th:action="@{/customers/update}">
+            <input type="hidden" name="customerId" th:value="${customer.customerId}">
+            <input type="hidden" name="points" th:value="${customer.points}">
+            <div class="modal-header"><h5 class="modal-title">编辑客户</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <div class="col-md-4"><label class="form-label">姓名</label><input class="form-control" name="customerName" th:value="${customer.customerName}" required></div>
+                <div class="col-md-4"><label class="form-label">手机号</label><input class="form-control" name="phone" th:value="${customer.phone}"></div>
+                <div class="col-md-2"><label class="form-label">性别</label><input class="form-control" name="gender" th:value="${customer.gender}"></div>
+                <div class="col-md-2"><label class="form-label">年龄</label><input class="form-control" type="number" name="age" th:value="${customer.age}"></div>
+                <div class="col-md-3"><label class="form-label">会员等级</label><input class="form-control" name="memberLevel" th:value="${customer.memberLevel}"></div>
+                <div class="col-md-3"><label class="form-label">右眼度数</label><input class="form-control" type="number" step="0.01" name="rightDegree" th:value="${customer.rightDegree}"></div>
+                <div class="col-md-3"><label class="form-label">左眼度数</label><input class="form-control" type="number" step="0.01" name="leftDegree" th:value="${customer.leftDegree}"></div>
+                <div class="col-md-3"><label class="form-label">瞳距</label><input class="form-control" type="number" step="0.01" name="pd" th:value="${customer.pd}"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">保存修改</button></div>
+        </form>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

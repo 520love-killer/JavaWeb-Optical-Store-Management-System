@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/fragments :: head('统计分析')}"></head>
+<body>
+<div th:replace="~{common/fragments :: topbar}"></div>
+<div class="app-shell">
+    <div th:replace="~{common/fragments :: sidebar}"></div>
+    <main class="main-content">
+        <div class="page-title">统计分析</div>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4 col-xl-2"><div class="card stat-card"><div class="card-body"><div class="text-secondary">今日销售额</div><div class="fs-4 fw-bold text-primary" th:text="${dashboard.todaySales}">0</div></div></div></div>
+            <div class="col-md-4 col-xl-2"><div class="card stat-card"><div class="card-body"><div class="text-secondary">本月销售额</div><div class="fs-4 fw-bold text-success" th:text="${dashboard.monthSales}">0</div></div></div></div>
+            <div class="col-md-4 col-xl-2"><div class="card stat-card"><div class="card-body"><div class="text-secondary">订单总数</div><div class="fs-4 fw-bold" th:text="${dashboard.totalOrders}">0</div></div></div></div>
+            <div class="col-md-4 col-xl-2"><div class="card stat-card"><div class="card-body"><div class="text-secondary">库存总数</div><div class="fs-4 fw-bold" th:text="${dashboard.inventoryTotal}">0</div></div></div></div>
+            <div class="col-md-4 col-xl-2"><div class="card stat-card"><div class="card-body"><div class="text-secondary">低库存</div><div class="fs-4 fw-bold text-warning" th:text="${dashboard.lowStockCount}">0</div></div></div></div>
+            <div class="col-md-4 col-xl-2"><div class="card stat-card"><div class="card-body"><div class="text-secondary">临期商品</div><div class="fs-4 fw-bold text-danger" th:text="${dashboard.nearExpiryCount}">0</div></div></div></div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-lg-6"><div id="hotProductsChart" class="chart-box"></div></div>
+            <div class="col-lg-6"><div id="paymentChart" class="chart-box"></div></div>
+            <div class="col-lg-8"><div id="categoryChart" class="chart-box"></div></div>
+            <div class="col-lg-4">
+                <div class="table-card h-100">
+                    <h5 class="fw-bold mb-3">库存预警</h5>
+                    <table class="table table-sm">
+                        <thead><tr><th>商品</th><th>批号</th><th>库存</th></tr></thead>
+                        <tbody>
+                        <tr th:each="item : ${lowStockList}">
+                            <td th:text="${item.productName}"></td>
+                            <td th:text="${item.batchNo}"></td>
+                            <td th:text="${item.quantity}"></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(lowStockList)}"><td colspan="3" class="text-secondary text-center">暂无预警</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+<script>
+    fetch('/statistics/chart-data')
+        .then(resp => resp.json())
+        .then(result => {
+            const data = result.data || {};
+            const hotProducts = data.hotProducts || [];
+            const categorySales = data.categorySales || [];
+            const paymentSales = data.paymentSales || [];
+
+            echarts.init(document.getElementById('hotProductsChart')).setOption({
+                title: {text: '热销商品排行'},
+                tooltip: {},
+                xAxis: {type: 'category', data: hotProducts.map(item => item.name)},
+                yAxis: {type: 'value'},
+                series: [{type: 'bar', data: hotProducts.map(item => item.value), itemStyle: {color: '#2563eb'}}]
+            });
+
+            echarts.init(document.getElementById('paymentChart')).setOption({
+                title: {text: '支付方式占比'},
+                tooltip: {trigger: 'item'},
+                series: [{type: 'pie', radius: '65%', data: paymentSales}]
+            });
+
+            echarts.init(document.getElementById('categoryChart')).setOption({
+                title: {text: '商品类别销售额'},
+                tooltip: {},
+                xAxis: {type: 'category', data: categorySales.map(item => item.name)},
+                yAxis: {type: 'value'},
+                series: [{type: 'bar', data: categorySales.map(item => item.value), itemStyle: {color: '#16a34a'}}]
+            });
+        });
+</script>
+</body>
+</html>

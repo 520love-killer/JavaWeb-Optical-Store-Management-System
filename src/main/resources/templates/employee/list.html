@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/fragments :: head('员工管理')}"></head>
+<body>
+<div th:replace="~{common/fragments :: topbar}"></div>
+<div class="app-shell">
+    <div th:replace="~{common/fragments :: sidebar}"></div>
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="page-title mb-0">员工管理</div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">新增员工</button>
+        </div>
+        <div th:replace="~{common/fragments :: alerts}"></div>
+        <div class="table-card">
+            <form class="row g-2 mb-3" method="get" th:action="@{/employees}">
+                <div class="col-md-4"><input class="form-control" name="keyword" placeholder="姓名 / 用户名" th:value="${keyword}"></div>
+                <div class="col-auto"><button class="btn btn-outline-primary">查询</button></div>
+            </form>
+            <table class="table table-hover align-middle">
+                <thead><tr><th>ID</th><th>姓名</th><th>用户名</th><th>角色</th><th>电话</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>
+                <tr th:each="employee : ${employees}">
+                    <td th:text="${employee.employeeId}">1</td>
+                    <td th:text="${employee.employeeName}">姓名</td>
+                    <td th:text="${employee.username}">user</td>
+                    <td><span class="badge badge-soft" th:text="${employee.role}">ADMIN</span></td>
+                    <td th:text="${employee.phone}">phone</td>
+                    <td th:text="${employee.status}">ACTIVE</td>
+                    <td class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" th:data-bs-target="'#editEmployee' + ${employee.employeeId}">编辑</button>
+                        <form method="post" th:action="@{'/employees/disable/' + ${employee.employeeId}}">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">禁用</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<div class="modal fade" id="addEmployeeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" th:action="@{/employees/save}">
+            <div class="modal-header"><h5 class="modal-title">新增员工</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <div class="col-md-6"><label class="form-label">姓名</label><input class="form-control" name="employeeName" required></div>
+                <div class="col-md-6"><label class="form-label">用户名</label><input class="form-control" name="username" required></div>
+                <div class="col-md-6"><label class="form-label">密码</label><input class="form-control" name="password" value="123456" required></div>
+                <div class="col-md-6"><label class="form-label">电话</label><input class="form-control" name="phone"></div>
+                <div class="col-md-6"><label class="form-label">角色</label><select class="form-select" name="role"><option value="ADMIN">管理员</option><option value="STAFF">店员</option><option value="OPTOMETRIST">验光师</option><option value="MANAGER">店长</option></select></div>
+                <div class="col-md-6"><label class="form-label">状态</label><select class="form-select" name="status"><option value="ACTIVE">启用</option><option value="DISABLED">禁用</option></select></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">保存</button></div>
+        </form>
+    </div>
+</div>
+
+<div th:each="employee : ${employees}" class="modal fade" th:id="'editEmployee' + ${employee.employeeId}" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" th:action="@{/employees/update}">
+            <input type="hidden" name="employeeId" th:value="${employee.employeeId}">
+            <div class="modal-header"><h5 class="modal-title">编辑员工</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <div class="col-md-6"><label class="form-label">姓名</label><input class="form-control" name="employeeName" th:value="${employee.employeeName}" required></div>
+                <div class="col-md-6"><label class="form-label">用户名</label><input class="form-control" name="username" th:value="${employee.username}" required></div>
+                <div class="col-md-6"><label class="form-label">密码</label><input class="form-control" name="password" th:value="${employee.password}" required></div>
+                <div class="col-md-6"><label class="form-label">电话</label><input class="form-control" name="phone" th:value="${employee.phone}"></div>
+                <div class="col-md-6"><label class="form-label">角色</label><select class="form-select" name="role" th:value="${employee.role}"><option value="ADMIN">管理员</option><option value="STAFF">店员</option><option value="OPTOMETRIST">验光师</option><option value="MANAGER">店长</option></select></div>
+                <div class="col-md-6"><label class="form-label">状态</label><select class="form-select" name="status" th:value="${employee.status}"><option value="ACTIVE">启用</option><option value="DISABLED">禁用</option></select></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">保存修改</button></div>
+        </form>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Node / frontend build artifacts, reserved for future frontend work
+node_modules/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Logs
+*.log
+logs/
+
+# Local environment and secrets
+.env
+.env.local
+application-local.yml
+application-dev.yml
+src/main/resources/application-local.yml
+src/main/resources/application-dev.yml
+
+# Runtime tools downloaded for local convenience
+tools/redis/
+tools/*.zip
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker / temporary files
+*.pid
+*.tmp

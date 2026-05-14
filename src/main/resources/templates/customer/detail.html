@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/fragments :: head('客户详情')}"></head>
+<body>
+<div th:replace="~{common/fragments :: topbar}"></div>
+<div class="app-shell">
+    <div th:replace="~{common/fragments :: sidebar}"></div>
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="page-title mb-0">客户详情</div>
+            <a class="btn btn-outline-secondary" th:href="@{/customers}">返回</a>
+        </div>
+        <div class="table-card mb-3">
+            <h5 class="fw-bold" th:text="${customer.customerName}">客户姓名</h5>
+            <div class="row g-2 text-secondary">
+                <div class="col-md-3">手机号：<span th:text="${customer.phone}"></span></div>
+                <div class="col-md-3">会员等级：<span th:text="${customer.memberLevel}"></span></div>
+                <div class="col-md-3">积分：<span th:text="${customer.points}"></span></div>
+                <div class="col-md-3">瞳距：<span th:text="${customer.pd}"></span></div>
+            </div>
+        </div>
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="table-card">
+                    <h5 class="fw-bold mb-3">历史验光记录</h5>
+                    <table class="table table-sm">
+                        <thead><tr><th>日期</th><th>右眼</th><th>左眼</th><th>瞳距</th><th>结果</th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${prescriptions}">
+                            <td th:text="${p.prescriptionDate}"></td>
+                            <td th:text="${p.rightDegree}"></td>
+                            <td th:text="${p.leftDegree}"></td>
+                            <td th:text="${p.pd}"></td>
+                            <td th:text="${p.result}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="table-card">
+                    <h5 class="fw-bold mb-3">历史消费记录</h5>
+                    <table class="table table-sm">
+                        <thead><tr><th>订单号</th><th>时间</th><th>金额</th><th>状态</th></tr></thead>
+                        <tbody>
+                        <tr th:each="sale : ${sales}">
+                            <td th:text="${sale.saleId}"></td>
+                            <td th:text="${#temporals.format(sale.saleDate, 'yyyy-MM-dd HH:mm')}"></td>
+                            <td th:text="${sale.paidAmount}"></td>
+                            <td th:text="${sale.status}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

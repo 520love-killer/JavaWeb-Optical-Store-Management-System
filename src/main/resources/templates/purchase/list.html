@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/fragments :: head('采购管理')}"></head>
+<body>
+<div th:replace="~{common/fragments :: topbar}"></div>
+<div class="app-shell">
+    <div th:replace="~{common/fragments :: sidebar}"></div>
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="page-title mb-0">采购管理</div>
+            <a class="btn btn-primary" th:href="@{/purchases/create}">创建采购入库</a>
+        </div>
+        <div th:replace="~{common/fragments :: alerts}"></div>
+        <div class="table-card">
+            <table class="table table-hover align-middle">
+                <thead><tr><th>采购单号</th><th>供应商</th><th>采购时间</th><th>采购总额</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>
+                <tr th:each="purchase : ${purchases}">
+                    <td th:text="${purchase.purchaseId}">1</td>
+                    <td th:text="${supplierMap[purchase.supplierId] == null ? purchase.supplierId : supplierMap[purchase.supplierId].supplierName}">供应商</td>
+                    <td th:text="${#temporals.format(purchase.purchaseDate, 'yyyy-MM-dd HH:mm')}">时间</td>
+                    <td th:text="${purchase.totalAmount}">0</td>
+                    <td th:text="${purchase.status}">STORED</td>
+                    <td><a class="btn btn-sm btn-outline-primary" th:href="@{'/purchases/detail/' + ${purchase.purchaseId}}">详情</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

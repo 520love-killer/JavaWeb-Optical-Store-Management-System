@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/fragments :: head('库存管理')}"></head>
+<body>
+<div th:replace="~{common/fragments :: topbar}"></div>
+<div class="app-shell">
+    <div th:replace="~{common/fragments :: sidebar}"></div>
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="page-title mb-0">库存管理</div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#stockInModal">商品入库</button>
+        </div>
+        <div th:replace="~{common/fragments :: alerts}"></div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-lg-6">
+                <div class="table-card">
+                    <h6 class="fw-bold">低库存提醒</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-warning text-dark" th:each="item : ${lowStockList}" th:text="${item.productName + '：' + item.quantity}">低库存</span>
+                        <span class="text-secondary" th:if="${#lists.isEmpty(lowStockList)}">暂无低库存</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="table-card">
+                    <h6 class="fw-bold">临期提醒</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-danger" th:each="item : ${nearExpiryList}" th:text="${item.productName + '：' + item.expiryDate}">临期</span>
+                        <span class="text-secondary" th:if="${#lists.isEmpty(nearExpiryList)}">暂无临期商品</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <form class="row g-2 mb-3" method="get" th:action="@{/inventory}">
+                <div class="col-md-4"><input class="form-control" name="keyword" placeholder="商品名称 / 编码" th:value="${keyword}"></div>
+                <div class="col-auto"><button class="btn btn-outline-primary">查询</button></div>
+            </form>
+            <table class="table table-hover align-middle">
+                <thead><tr><th>ID</th><th>商品</th><th>批号</th><th>数量</th><th>有效期</th><th>入库日期</th><th>库位</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>
+                <tr th:each="inventory : ${inventories}">
+                    <td th:text="${inventory.inventoryId}">1</td>
+                    <td th:text="${productMap[inventory.productId] == null ? inventory.productId : productMap[inventory.productId].productName}">商品</td>
+                    <td th:text="${inventory.batchNo}">批号</td>
+                    <td th:text="${inventory.quantity}">0</td>
+                    <td th:text="${inventory.expiryDate}">日期</td>
+                    <td th:text="${inventory.inDate}">日期</td>
+                    <td th:text="${inventory.location}">库位</td>
+                    <td th:text="${inventory.status}">NORMAL</td>
+                    <td class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" th:data-bs-target="'#stockOut' + ${inventory.inventoryId}">出库</button>
+                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" th:data-bs-target="'#check' + ${inventory.inventoryId}">盘点</button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<div class="modal fade" id="stockInModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" th:action="@{/inventory/in}">
+            <div class="modal-header"><h5 class="modal-title">商品入库</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <div class="col-12"><label class="form-label">商品</label><select class="form-select" name="productId" required><option th:each="p : ${products}" th:value="${p.productId}" th:text="${p.productName + '（' + p.productCode + '）'}">商品</option></select></div>
+                <div class="col-md-6"><label class="form-label">批号</label><input class="form-control" name="batchNo" placeholder="默认 DEFAULT"></div>
+                <div class="col-md-6"><label class="form-label">数量</label><input class="form-control" type="number" name="quantity" min="1" required></div>
+                <div class="col-md-6"><label class="form-label">有效期</label><input class="form-control" type="date" name="expiryDate"></div>
+                <div class="col-md-6"><label class="form-label">库位</label><input class="form-control" name="location" value="默认库位"></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">确认入库</button></div>
+        </form>
+    </div>
+</div>
+
+<div th:each="inventory : ${inventories}" class="modal fade" th:id="'stockOut' + ${inventory.inventoryId}" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" th:action="@{/inventory/out}">
+            <input type="hidden" name="inventoryId" th:value="${inventory.inventoryId}">
+            <div class="modal-header"><h5 class="modal-title">商品出库</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <p>当前库存：<strong th:text="${inventory.quantity}">0</strong></p>
+                <label class="form-label">出库数量</label>
+                <input class="form-control" type="number" name="quantity" min="1" required>
+            </div>
+            <div class="modal-footer"><button class="btn btn-warning">确认出库</button></div>
+        </form>
+    </div>
+</div>
+
+<div th:each="inventory : ${inventories}" class="modal fade" th:id="'check' + ${inventory.inventoryId}" tabindex="-1">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" th:action="@{/inventory/check}">
+            <input type="hidden" name="inventoryId" th:value="${inventory.inventoryId}">
+            <div class="modal-header"><h5 class="modal-title">库存盘点</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-3">
+                <div class="col-md-6"><label class="form-label">盘点数量</label><input class="form-control" type="number" name="quantity" th:value="${inventory.quantity}" min="0" required></div>
+                <div class="col-md-6"><label class="form-label">状态</label><select class="form-select" name="status"><option value="NORMAL">正常</option><option value="FROZEN">冻结</option><option value="NEAR_EXPIRY">临期</option></select></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">保存盘点</button></div>
+        </form>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/fragments :: head('后台首页')}"></head>
+<body>
+<div th:replace="~{common/fragments :: topbar}"></div>
+<div class="app-shell">
+    <div th:replace="~{common/fragments :: sidebar}"></div>
+    <main class="main-content">
+        <div class="page-title">后台首页</div>
+        <div th:replace="~{common/fragments :: alerts}"></div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4 col-xl-2">
+                <div class="card stat-card"><div class="card-body">
+                    <div class="text-secondary">今日销售额</div>
+                    <div class="fs-4 fw-bold text-primary" th:text="${dashboard.todaySales}">0</div>
+                </div></div>
+            </div>
+            <div class="col-md-4 col-xl-2">
+                <div class="card stat-card"><div class="card-body">
+                    <div class="text-secondary">本月销售额</div>
+                    <div class="fs-4 fw-bold text-success" th:text="${dashboard.monthSales}">0</div>
+                </div></div>
+            </div>
+            <div class="col-md-4 col-xl-2">
+                <div class="card stat-card"><div class="card-body">
+                    <div class="text-secondary">订单总数</div>
+                    <div class="fs-4 fw-bold" th:text="${dashboard.totalOrders}">0</div>
+                </div></div>
+            </div>
+            <div class="col-md-4 col-xl-2">
+                <div class="card stat-card"><div class="card-body">
+                    <div class="text-secondary">库存总数</div>
+                    <div class="fs-4 fw-bold" th:text="${dashboard.inventoryTotal}">0</div>
+                </div></div>
+            </div>
+            <div class="col-md-4 col-xl-2">
+                <div class="card stat-card"><div class="card-body">
+                    <div class="text-secondary">低库存</div>
+                    <div class="fs-4 fw-bold text-warning" th:text="${dashboard.lowStockCount}">0</div>
+                </div></div>
+            </div>
+            <div class="col-md-4 col-xl-2">
+                <div class="card stat-card"><div class="card-body">
+                    <div class="text-secondary">临期商品</div>
+                    <div class="fs-4 fw-bold text-danger" th:text="${dashboard.nearExpiryCount}">0</div>
+                </div></div>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="table-card">
+                    <h5 class="fw-bold mb-3">低库存提醒</h5>
+                    <table class="table table-sm align-middle">
+                        <thead><tr><th>商品</th><th>批号</th><th>库存</th><th>库位</th></tr></thead>
+                        <tbody>
+                        <tr th:each="item : ${lowStockList}">
+                            <td th:text="${item.productName}">商品</td>
+                            <td th:text="${item.batchNo}">批号</td>
+                            <td><span class="badge bg-warning text-dark" th:text="${item.quantity}">0</span></td>
+                            <td th:text="${item.location}">库位</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(lowStockList)}"><td colspan="4" class="text-center text-secondary">暂无低库存商品</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="table-card">
+                    <h5 class="fw-bold mb-3">临期商品提醒</h5>
+                    <table class="table table-sm align-middle">
+                        <thead><tr><th>商品</th><th>批号</th><th>有效期</th><th>库存</th></tr></thead>
+                        <tbody>
+                        <tr th:each="item : ${nearExpiryList}">
+                            <td th:text="${item.productName}">商品</td>
+                            <td th:text="${item.batchNo}">批号</td>
+                            <td th:text="${item.expiryDate}">日期</td>
+                            <td th:text="${item.quantity}">0</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(nearExpiryList)}"><td colspan="4" class="text-center text-secondary">暂无临期商品</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/fragments :: head('采购详情')}"></head>
+<body>
+<div th:replace="~{common/fragments :: topbar}"></div>
+<div class="app-shell">
+    <div th:replace="~{common/fragments :: sidebar}"></div>
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="page-title mb-0">采购详情</div>
+            <a class="btn btn-outline-secondary" th:href="@{/purchases}">返回</a>
+        </div>
+        <div class="table-card mb-3">
+            <div class="row g-2">
+                <div class="col-md-3">采购单号：<strong th:text="${purchase.purchaseId}"></strong></div>
+                <div class="col-md-3">采购时间：<strong th:text="${#temporals.format(purchase.purchaseDate, 'yyyy-MM-dd HH:mm')}"></strong></div>
+                <div class="col-md-3">总额：<strong th:text="${purchase.totalAmount}"></strong></div>
+                <div class="col-md-3">状态：<strong th:text="${purchase.status}"></strong></div>
+            </div>
+        </div>
+        <div class="table-card">
+            <table class="table table-hover">
+                <thead><tr><th>商品</th><th>数量</th><th>采购价</th><th>小计</th></tr></thead>
+                <tbody>
+                <tr th:each="item : ${details}">
+                    <td th:text="${productMap[item.productId] == null ? item.productId : productMap[item.productId].productName}"></td>
+                    <td th:text="${item.quantity}"></td>
+                    <td th:text="${item.purchasePrice}"></td>
+                    <td th:text="${item.subtotal}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

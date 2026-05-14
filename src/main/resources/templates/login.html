@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/fragments :: head('系统登录')}"></head>
+<body class="login-page">
+<div class="card login-card">
+    <div class="card-body p-4">
+        <h3 class="fw-bold text-center mb-1">眼镜店销售经营系统</h3>
+        <p class="text-secondary text-center mb-4">课程设计演示版</p>
+        <div th:replace="~{common/fragments :: alerts}"></div>
+        <form th:action="@{/login}" method="post">
+            <input type="hidden" id="captchaId" name="captchaId">
+            <div class="mb-3">
+                <label class="form-label">用户名</label>
+                <input class="form-control" name="username" value="admin" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">密码</label>
+                <input class="form-control" type="password" name="password" value="123456" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">验证码</label>
+                <div class="d-flex gap-2">
+                    <input id="captchaInput"
+                           class="form-control"
+                           name="captcha"
+                           maxlength="4"
+                           placeholder="请输入4位验证码"
+                           required>
+                    <img id="captchaImage"
+                         class="captcha-img"
+                         alt="点击获取验证码"
+                         title="点击获取或刷新验证码"
+                         onclick="refreshCaptcha()">
+                </div>
+                <div class="form-text text-primary">验证码为4位数字+字母组合，点击右侧图片可刷新</div>
+            </div>
+            <button class="btn btn-primary w-100" type="submit">登录</button>
+        </form>
+        <div class="text-center mt-3">
+            <a th:href="@{/register}" class="text-decoration-none">没有账号？注册店员账号</a>
+        </div>
+        <div class="small text-secondary mt-3">
+            默认账号：admin / 123456，staff / 123456，opt / 123456
+        </div>
+    </div>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>

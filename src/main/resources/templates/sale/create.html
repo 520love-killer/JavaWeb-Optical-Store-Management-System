@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/fragments :: head('创建销售订单')}"></head>
+<body>
+<div th:replace="~{common/fragments :: topbar}"></div>
+<div class="app-shell">
+    <div th:replace="~{common/fragments :: sidebar}"></div>
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="page-title mb-0">创建销售订单</div>
+            <a class="btn btn-outline-secondary" th:href="@{/sales}">返回订单列表</a>
+        </div>
+        <div th:replace="~{common/fragments :: alerts}"></div>
+
+        <form class="form-panel" method="post" th:action="@{/sales/create}">
+            <input type="hidden" name="submitToken" th:value="${submitToken}">
+            <div class="row g-3 mb-3">
+                <div class="col-md-5">
+                    <label class="form-label">客户</label>
+                    <select class="form-select" name="customerId" required>
+                        <option value="">请选择客户</option>
+                        <option th:each="c : ${customers}" th:value="${c.customerId}" th:text="${c.customerName + ' - ' + c.phone}">客户</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">支付方式</label>
+                    <select class="form-select" name="paymentMethod" required>
+                        <option value="CASH">现金</option>
+                        <option value="CARD">银行卡</option>
+                        <option value="WECHAT">微信支付</option>
+                        <option value="ALIPAY">支付宝</option>
+                        <option value="MEMBER">会员卡</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">优惠金额</label>
+                    <input id="discount" class="form-control" type="number" step="0.01" name="discount" value="0">
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th style="width:45%">商品</th><th>数量</th><th>单价</th><th>小计</th></tr></thead>
+                    <tbody>
+                    <tr th:each="i : ${#numbers.sequence(0,4)}" class="sale-item-row">
+                        <td>
+                            <select class="form-select sale-product" th:name="|items[${i}].productId|">
+                                <option value="" data-price="0">请选择商品</option>
+                                <option th:each="p : ${products}" th:value="${p.productId}" th:attr="data-price=${p.salePrice}" th:text="${p.productName + ' / ￥' + p.salePrice}">商品</option>
+                            </select>
+                        </td>
+                        <td><input class="form-control sale-quantity" type="number" min="1" value="1" th:name="|items[${i}].quantity|"></td>
+                        <td class="text-secondary">选择商品后自动读取</td>
+                        <td class="sale-subtotal fw-bold">0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-end gap-4 border-top pt-3">
+                <div>订单总额：<strong id="totalAmount">0.00</strong></div>
+                <div>实付金额：<strong id="paidAmount" class="text-primary">0.00</strong></div>
+                <button class="btn btn-primary" type="submit">提交订单并扣减库存</button>
+            </div>
+        </form>
+    </main>
+</div>
+<div th:replace="~{common/fragments :: scripts}"></div>
+</body>
+</html>
